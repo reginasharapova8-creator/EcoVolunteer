@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="950"><filter id="a"><feTurbulence baseFrequency=".006 .012" numOctaves="6" seed="15" type="fractalNoise"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.5" intercept="-.25"/><feFuncG type="linear" slope="1.5" intercept="-.25"/><feFuncB type="linear" slope="1.5" intercept="-.25"/><feFuncA type="linear" slope="3"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#a)"/></svg>
+
+
