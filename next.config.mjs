@@ -20,7 +20,8 @@ export default {
               (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '') +
               "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
           },
-          ...(process.env.PUBLISHED === 'true'
+          ...(process.env.PUBLISHED === 'true' &&
+          (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production')
             ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }]
             : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),
         ],

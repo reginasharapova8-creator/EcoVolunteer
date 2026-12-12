@@ -20,7 +20,7 @@ const pieces = Array.from({ length: 86 }, (_, i) => {
     tint: i % 5 < 2 ? '#86d9b3' : i % 5 === 2 ? '#fff9db' : '#efc282',
   }
 })
-export default function Celebration() {
+export default function Celebration({ demo }: { demo: boolean }) {
   const center = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const element = center.current
@@ -124,9 +124,13 @@ export default function Celebration() {
           />
         </svg>
       </div>
-      <span className={styles.title}>Заявка отправлена.</span>{' '}
+      <span className={styles.title}>
+        {demo ? 'Пример отправлен.' : 'Заявка отправлена.'}
+      </span>{' '}
       <span className={styles.copy}>
-        Координатор свяжется с вами выбранным способом.
+        {demo
+          ? 'Это проверка связи. Заявка на участие не создавалась.'
+          : 'Координатор свяжется с вами выбранным способом.'}
       </span>
     </div>
   )

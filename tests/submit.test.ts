@@ -141,3 +141,25 @@ test('local gate rejects duplicate IDs and limits one process only on loopback',
   for (let i = 1; i < 20; i++) assert.equal(await allow(String(i)), 'ok')
   assert.equal(await allow('last'), 'limit')
 })
+test('public demo accepts only fixed sample values, once per method', async () => {
+  const demo = { ...config, demo: true }
+  const send = async () => Response.json({ ok: true })
+  assert.equal((await submit(req(body()), demo, send)).status, 400)
+  const sample = { ...body(), name: 'Тест REBIRTH — не связываться' }
+  assert.equal(
+    (await submit(req({ ...sample, contact: '@other_test' }), demo, send))
+      .status,
+    400,
+  )
+  assert.equal((await submit(req(sample), demo, send)).status, 200)
+  assert.equal(
+    (
+      await submit(
+        req({ ...sample, requestId: crypto.randomUUID() }),
+        demo,
+        send,
+      )
+    ).status,
+    409,
+  )
+})

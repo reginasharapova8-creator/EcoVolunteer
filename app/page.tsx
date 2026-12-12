@@ -1,9 +1,11 @@
 import Sections from './Sections'
 import Reveal from './Reveal'
-import { live, origin } from '../lib/site'
-export const metadata = {
-  alternates: live ? { canonical: origin + '/' } : undefined,
-}
+import { seo } from '../lib/seo'
+export const metadata = seo(
+  '/',
+  'REBIRTH — экологическое волонтёрство',
+  'Узнай, как стать эковолонтёром и помочь природе рядом с домом. REBIRTH планирует посадки местных растений, уборки территорий и защиту биоразнообразия.',
+)
 import { Join } from './ui'
 import Scene from './Scene'
 export default function Home() {

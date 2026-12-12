@@ -1,22 +1,15 @@
 import './style.css'
 import Header from './Header'
 import { Brand, nav } from './ui'
-import { live, origin, email } from '../lib/site'
+import { live, published, origin, email } from '../lib/site'
 import type { Metadata } from 'next'
-const title = 'REBIRTH — экологическое волонтёрство'
-const description =
-  'Узнай об экологической инициативе REBIRTH и о том, как стать волонтёром и заботиться о природе рядом с домом.'
 export const metadata: Metadata = {
-  metadataBase: new URL(live ? origin : 'http://localhost:3000'),
-  title,
-  description,
-  robots: { index: live, follow: live },
-  openGraph: {
-    title,
-    description,
-    images: ['/green1561.webp'],
-    locale: 'ru_RU',
-    type: 'website',
+  metadataBase: new URL(origin || 'http://localhost:3000'),
+  title: 'REBIRTH — экологическое волонтёрство',
+  robots: { index: published, follow: published },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    yandex: process.env.YANDEX_VERIFICATION || undefined,
   },
 }
 export default function Layout({ children }: { children: React.ReactNode }) {

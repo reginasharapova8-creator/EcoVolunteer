@@ -1,6 +1,7 @@
 'use client'
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { channels, Method, schema } from '../lib/input'
+import { sampleName, samples } from '../lib/sample'
 import { Icon } from './ui'
 import Celebration from './Celebration'
 const subscribe = () => () => {}
@@ -14,7 +15,13 @@ const labels = {
   phone: 'Номер телефона',
   email: 'Электронная почта',
 }
-export default function Volunteer({ live }: { live: boolean }) {
+export default function Volunteer({
+  live,
+  demo,
+}: {
+  live: boolean
+  demo: boolean
+}) {
   // Prevent a native form post before React has attached its JSON handler.
   const ready = useSyncExternalStore(
     subscribe,
@@ -114,8 +121,9 @@ export default function Volunteer({ live }: { live: boolean }) {
         <fieldset disabled={!ready || busy}>
           {!live && (
             <p className="notice">
-              Тестовый режим. Заявки отправляются в Telegram. Используй только
-              вымышленные данные.
+              {demo
+                ? 'Демонстрация формы. В Telegram отправится только пример с вымышленными данными.'
+                : 'Тестовый режим. Используй только вымышленные данные.'}
             </p>
           )}
           <noscript>Включите JavaScript для отправки заявки.</noscript>
@@ -123,7 +131,9 @@ export default function Volunteer({ live }: { live: boolean }) {
           <input
             id="name"
             name="name"
-            autoComplete="given-name"
+            readOnly={demo}
+            defaultValue={demo ? sampleName : undefined}
+            autoComplete={demo ? 'off' : 'given-name'}
             required
             maxLength={80}
             placeholder="Как к тебе обращаться?"
@@ -149,6 +159,8 @@ export default function Volunteer({ live }: { live: boolean }) {
           <label htmlFor="contact">{labels[mode]}</label>
           <input
             key={mode}
+            readOnly={demo}
+            defaultValue={demo ? samples[mode] : undefined}
             name="contact"
             id="contact"
             required
@@ -174,7 +186,9 @@ export default function Volunteer({ live }: { live: boolean }) {
               aria-describedby="err-consent"
             />
             <span>
-              Согласен на обработку данных согласно{' '}
+              {demo
+                ? 'Согласен отправить пример и ознакомился с условиями в'
+                : 'Согласен на обработку данных согласно'}{' '}
               <a href="/privacy" target="_blank" rel="noopener">
                 политике конфиденциальности
               </a>
@@ -182,7 +196,11 @@ export default function Volunteer({ live }: { live: boolean }) {
           </label>
           <small id="err-consent">{errors.consent}</small>
           <button className="cta" type="submit" disabled={busy}>
-            {busy ? 'Отправляем…' : 'Отправить заявку'}
+            {busy
+              ? 'Отправляем…'
+              : demo
+                ? 'Отправить пример'
+                : 'Отправить заявку'}
             <Icon name="arrow" />
           </button>
         </fieldset>
@@ -193,7 +211,7 @@ export default function Volunteer({ live }: { live: boolean }) {
         className={sent ? 'receipt' : 'failure'}
         style={sent ? { minHeight: receiptHeight } : undefined}
       >
-        {sent ? <Celebration /> : status}
+        {sent ? <Celebration demo={demo} /> : status}
       </div>
     </form>
   )

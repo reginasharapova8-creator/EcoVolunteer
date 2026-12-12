@@ -77,3 +77,9 @@ execFileSync(ff, [
   '+faststart',
   'public/life.mp4',
 ])
+
+await sharp('night-island-bloom.png')
+  .extract({ left: 0, top: 161, width: 1561, height: 820 })
+  .resize(1200, 630)
+  .jpeg({ quality: 90 })
+  .toFile('public/rebirth.jpg')

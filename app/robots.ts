@@ -1,6 +1,6 @@
-import { live, origin } from '../lib/site'
+import { published, origin } from '../lib/site'
 export default function robots() {
-  return live
+  return published
     ? {
         rules: { userAgent: '*', allow: '/', disallow: '/api/' },
         sitemap: origin + '/sitemap.xml',

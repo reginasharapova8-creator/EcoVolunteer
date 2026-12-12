@@ -1,8 +1,9 @@
+import { blobGate } from '../../../lib/blob-gate'
 import { Redis } from '@upstash/redis'
 import { submit, type Gate } from '../../../lib/submit'
 import { loopbackGate } from '../../../lib/local-gate'
 import { telegramTransport } from '../../../lib/telegram'
-import { live, origin } from '../../../lib/site'
+import { live, demo, origin } from '../../../lib/site'
 export const runtime = 'nodejs'
 // One shared budget per coordinator, independent of untrusted forwarding headers.
 // Reserve the request ID before sending. A timeout must never trigger an automatic retry.
@@ -35,11 +36,13 @@ export async function POST(req: Request) {
           )) as Awaited<ReturnType<Gate>>
         }
       : !url && !secret
-        ? local
+        ? process.env.BLOB_READ_WRITE_TOKEN
+          ? blobGate
+          : local
         : undefined
   return submit(
     req,
-    { token, chat, origin, gate },
+    { token, chat, origin, gate, demo },
     telegramTransport(chat ?? ''),
   )
 }

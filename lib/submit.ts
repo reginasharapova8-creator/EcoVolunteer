@@ -1,6 +1,13 @@
+import { samples, sampleName } from './sample'
 import { channels, schema } from './input'
 export type Gate = (id: string) => Promise<'ok' | 'duplicate' | 'limit'>
-type Settings = { origin: string; token?: string; chat?: string; gate?: Gate }
+type Settings = {
+  origin: string
+  token?: string
+  chat?: string
+  gate?: Gate
+  demo?: boolean
+}
 const reply = (status: number) =>
   Response.json(
     { ok: status === 200 },
@@ -46,6 +53,12 @@ export async function submit(
   }
   if (!body.success) return reply(400)
   if (
+    config.demo &&
+    (body.data.name !== sampleName ||
+      body.data.contact !== samples[body.data.contactType])
+  )
+    return reply(400)
+  if (
     !token ||
     !chat ||
     !/^\d{1,16}$/.test(chat) ||
@@ -55,13 +68,13 @@ export async function submit(
     return reply(503)
   const { requestId, name, contactType, contact } = body.data
   try {
-    const allowed = await gate(requestId)
+    const allowed = await gate(config.demo ? 'demo:' + contactType : requestId)
     if (allowed !== 'ok') return reply(allowed === 'limit' ? 429 : 409)
   } catch {
     return reply(503)
   }
   const text = [
-    '🌱 REBIRTH — новая заявка',
+    config.demo ? '🌱 REBIRTH — проверка связи' : '🌱 REBIRTH — новая заявка',
     'ID: ' + requestId,
     'Имя: ' + name,
     'Способ связи: ' + channels[contactType],
