@@ -1,5 +1,6 @@
 'use client'
 import { useRef, useState, useEffect } from 'react'
+import { preload } from 'react-dom'
 import { Icon } from './ui'
 function Clip() {
   const ref = useRef<HTMLVideoElement>(null)
@@ -51,6 +52,18 @@ function Clip() {
   )
 }
 export default function Scene() {
+  // Fetch the three Cyrillic faces used above the fold before CSS discovery.
+  for (const face of [
+    'cormorant-garamond-cyrillic-wght-normal',
+    'cormorant-garamond-cyrillic-wght-italic',
+    'manrope-cyrillic-wght-normal',
+  ]) {
+    preload('/' + face + '.woff2', {
+      as: 'font',
+      type: 'font/woff2',
+      crossOrigin: 'anonymous',
+    })
+  }
   const ref = useRef<HTMLDivElement>(null),
     [full, set] = useState(false)
   useEffect(() => {
@@ -116,7 +129,10 @@ export default function Scene() {
         active = true
         el.classList.add('revealing')
       }
-      if (!frame) {last=performance.now()-16;step()}
+      if (!frame) {
+        last = performance.now() - 16
+        step()
+      }
     }
     function release(e: PointerEvent) {
       if (e.pointerType !== 'mouse') leave()

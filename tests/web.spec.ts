@@ -198,7 +198,7 @@ test('continuous animation, clipping, and private configuration', async ({
   await expect(video).toHaveClass(/ready/)
   await expect(page.locator('.circle,.show,.window')).toHaveCount(0)
   await expect(page.locator('video')).toHaveCount(1)
-  await expect(page.locator('.insect')).toHaveCount(6)
+  await expect(page.locator('.insect')).toHaveCount(0)
   await page.mouse.move(0, 0)
   await expect
     .poll(() => video.evaluate((el) => (el as HTMLVideoElement).paused))
@@ -222,6 +222,7 @@ test('butterfly flight, hinged wings, scroll depth and no video crops', async ({
   await expect
     .poll(() => flight.evaluate((el) => el.style.transform))
     .toContain('translate3d')
+  await expect(page.locator('.insect')).toHaveCount(6)
   const pose = await flight.evaluate((el) => el.style.transform)
   const flap = await flight.evaluate((el) =>
     el.style.getPropertyValue('--rear'),

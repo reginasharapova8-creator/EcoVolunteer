@@ -57,7 +57,7 @@
   --accent: #a5d6be;
   --edge: #283d40;
   --error: #ffb4a9;
-  --serif: cormorant-garamond, Georgia, serif;
+  --serif: cormorant-garamond, 'Times New Roman', serif;
   --pad: clamp(20px, 5vw, 64px);
 }
 * {

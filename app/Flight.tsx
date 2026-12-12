@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // Each butterfly has a thorax, antennae and four independently hinged wing surfaces.
 const flock = [
@@ -90,7 +90,22 @@ function Wings({ index }: { index: number }) {
 }
 export default function Flight() {
   const ref = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(false)
   useEffect(() => {
+    const chapters = ref.current!.parentElement!
+    const approaching = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        approaching.disconnect()
+        setMounted(true)
+      },
+      { rootMargin: '0px 0px -1px' },
+    )
+    approaching.observe(chapters)
+    return () => approaching.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!mounted) return
     const layer = ref.current!,
       insects = Array.from(layer.children) as HTMLElement[]
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
@@ -159,10 +174,13 @@ export default function Flight() {
       last = performance.now()
       draw(last)
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRect.height > 0
-      update()
-    }, {rootMargin:'-1px 0px',threshold:[0,0.001]})
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRect.height > 0
+        update()
+      },
+      { rootMargin: '-1px 0px', threshold: [0, 0.001] },
+    )
     observer.observe(layer.parentElement!)
     mq.addEventListener('change', update)
     document.addEventListener('visibilitychange', update)
@@ -174,12 +192,10 @@ export default function Flight() {
       document.removeEventListener('visibilitychange', update)
       window.removeEventListener('resize', update)
     }
-  }, [])
+  }, [mounted])
   return (
     <div className="flight" aria-hidden="true" ref={ref}>
-      {flock.map(([key], i) => (
-        <Wings key={key} index={i} />
-      ))}
+      {mounted && flock.map(([key], i) => <Wings key={key} index={i} />)}
     </div>
   )
 }
