@@ -6,15 +6,22 @@ function Clip() {
   useEffect(() => {
     const v = ref.current!,
       mq = matchMedia('(prefers-reduced-motion: reduce)')
+    const scene = v.closest('.scene')!
     let visible = false
     function update() {
       if (!visible || document.hidden || mq.matches) {
         v.pause()
         return
       }
-      if (!v.src) v.src = '/life.mp4'
+      if (!v.src) {
+        if (!scene.matches('.revealing, .full')) return
+        activation.disconnect()
+        v.src = '/life.mp4'
+      }
       v.play().catch(() => {})
     }
+    const activation = new MutationObserver(update)
+    activation.observe(scene, { attributes: true, attributeFilter: ['class'] })
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting
       update()
@@ -23,6 +30,7 @@ function Clip() {
     mq.addEventListener('change', update)
     document.addEventListener('visibilitychange', update)
     return () => {
+      activation.disconnect()
       io.disconnect()
       v.pause()
       mq.removeEventListener('change', update)

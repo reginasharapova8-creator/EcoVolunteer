@@ -6,6 +6,7 @@ test('local reveal, video, recovery, keyboard, reduced motion', async ({
   const scene = page.locator('.scene'),
     green = scene.locator('.living')
   await expect(green).toHaveCSS('opacity', '0')
+  await expect(scene.locator('video')).not.toHaveAttribute('src', /life\.mp4/)
   await scene.hover()
   await expect(green).toHaveCSS('opacity', '1')
   await expect

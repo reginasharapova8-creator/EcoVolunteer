@@ -38,8 +38,8 @@ export default function Reveal() {
           : clamp((h * 0.83 - box.top) / (box.height + h * 0.12))
         words.forEach((w, j) => {
           const opacity = (
-            0.58 +
-            0.42 * clamp((level * (words.length + 4) - j) / 5)
+            0.72 +
+            0.28 * clamp((level * (words.length + 4) - j) / 5)
           ).toFixed(2)
           if (w.style.opacity !== opacity) w.style.opacity = opacity
         })

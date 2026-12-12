@@ -1,11 +1,8 @@
 import { z } from 'zod'
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min'
-export const channels = {
-  telegram: 'Telegram',
-  phone: 'Телефон',
-  email: 'Email',
-}
-export type Method = keyof typeof channels
+export { channels } from './channels'
+// The production CSP disallows runtime code generation.
+z.config({ jitless: true })
 const basic = z
   .string()
   .trim()

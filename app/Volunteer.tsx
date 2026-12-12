@@ -1,6 +1,6 @@
 'use client'
 import { useRef, useState, useSyncExternalStore } from 'react'
-import { channels, Method, schema } from '../lib/input'
+import { channels, type Method } from '../lib/channels'
 import { sampleName, samples } from '../lib/sample'
 import { Icon } from './ui'
 import Celebration from './Celebration'
@@ -46,35 +46,38 @@ export default function Volunteer({
       return
     }
     id.current ||= crypto.randomUUID()
-    const result = schema.safeParse({
-      ...Object.fromEntries(values),
-      consent: values.has('consent'),
-      requestId: id.current,
-    })
-    setStatus('')
-    if (!result.success) {
-      const messages: Record<string, string> = {
-        name: 'Введи имя от 2 до 80 символов.',
-        contact: 'Проверь формат. ' + hints[mode],
-        consent: 'Подтверди согласие на обработку данных.',
-      }
-      const issues: Record<string, string> = {}
-      for (const err of result.error.issues) {
-        const key = String(err.path[0])
-        issues[key] = messages[key] || 'Проверь данные.'
-      }
-      setErrors(issues)
-      form
-        .querySelector<HTMLInputElement>(
-          '[name="' + Object.keys(issues)[0] + '"]',
-        )
-        ?.focus()
-      return
-    }
     lock.current = true
     setBusy(true)
-    setErrors({})
     try {
+      const { schema } = await import('../lib/input')
+      const result = schema.safeParse({
+        ...Object.fromEntries(values),
+        consent: values.has('consent'),
+        requestId: id.current,
+      })
+      setStatus('')
+      if (!result.success) {
+        const messages: Record<string, string> = {
+          name: 'Введи имя от 2 до 80 символов.',
+          contact: 'Проверь формат. ' + hints[mode],
+          consent: 'Подтверди согласие на обработку данных.',
+        }
+        const issues: Record<string, string> = {}
+        for (const err of result.error.issues) {
+          const key = String(err.path[0])
+          issues[key] = messages[key] || 'Проверь данные.'
+        }
+        setErrors(issues)
+        requestAnimationFrame(() =>
+          form
+            .querySelector<HTMLInputElement>(
+              '[name="' + Object.keys(issues)[0] + '"]',
+            )
+            ?.focus(),
+        )
+        return
+      }
+      setErrors({})
       const resp = await fetch('/api/volunteer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -88,7 +91,9 @@ export default function Volunteer({
         setStatus('Слишком много попыток. Повтори позже.')
       else if (resp.status === 409)
         setStatus(
-          'Эта заявка уже обрабатывалась. Доставка не подтверждена. Подожди 10 минут перед повтором.',
+          demo
+            ? 'Такой пример уже отправляли. Повтори через 10 минут.'
+            : 'Эта заявка уже обрабатывалась. Доставка не подтверждена. Подожди 10 минут перед повтором.',
         )
       else if (resp.status === 400)
         setStatus('Проверь данные и попробуй ещё раз.')
@@ -169,7 +174,11 @@ export default function Volunteer({
             }
             maxLength={254}
             autoComplete={
-              mode === 'telegram' ? 'off' : mode === 'phone' ? 'tel' : 'email'
+              demo || mode === 'telegram'
+                ? 'off'
+                : mode === 'phone'
+                  ? 'tel'
+                  : 'email'
             }
             aria-invalid={!!errors.contact}
             aria-describedby="err-contact hint"
