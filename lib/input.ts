@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min'
-export { channels } from './channels'
 // The production CSP disallows runtime code generation.
 z.config({ jitless: true })
 const basic = z

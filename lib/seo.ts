@@ -1,10 +1,6 @@
 import { published, origin } from './site'
 import type { Metadata } from 'next'
-export function seo(
-  path: string,
-  title: string,
-  description: string,
-): Metadata {
+export function seo(path: string, title: string, description: string) {
   const image = {
     url: '/rebirth.jpg',
     width: 1200,
@@ -31,5 +27,5 @@ export function seo(
       description,
       images: [image],
     },
-  }
+  } satisfies Metadata
 }

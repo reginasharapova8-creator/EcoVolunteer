@@ -1,8 +1,32 @@
 export default {
   devIndicators: false,
   poweredByHeader: false,
+  async rewrites() {
+    if (process.env.NODE_ENV !== 'production') return []
+    return {
+      beforeFiles: [{ source: '/', destination: '/rebirth-runtime/home.html' }],
+    }
+  },
+  async redirects() {
+    return [
+      {
+        source: '/rebirth-runtime/home.html',
+        destination: '/',
+        permanent: true,
+      },
+    ]
+  },
   async headers() {
     return [
+      {
+        source: '/rebirth-runtime/:file.js',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
       {
         source: '/:path*',
         headers: [

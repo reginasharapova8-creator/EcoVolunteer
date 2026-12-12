@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "build": "node scripts/build-home.mjs && next build --webpack",
     "start": "next start",
     "lint": "eslint app lib tests",
     "typecheck": "tsc --noEmit",
@@ -29,8 +29,10 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
+    "preact": "10.29.8",
     "prettier": "^3.10.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"

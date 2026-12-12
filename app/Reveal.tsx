@@ -9,9 +9,35 @@ export default function Reveal() {
         '.statement h2 span,.statement em,.statement p,.poem h2,.plans article,#help li,#join h2',
       ),
     )
-    const verses = Array.from(
+    const lines = Array.from(
       document.querySelectorAll<HTMLElement>('.verses p'),
-    ).map((p) => ({ p, words: Array.from(p.children) as HTMLElement[] }))
+    )
+    const verses: { p: HTMLElement; words: HTMLElement[] }[] = []
+    // Keep native text in the initial document and split the poem only when near it.
+    const poem = document.querySelector<HTMLElement>('.verses')!
+    function split() {
+      if (mq.matches || verses.length) return
+      observer.disconnect()
+      for (const p of lines) {
+        const words = (p.textContent || '')
+          .split(' ')
+          .map((word, index, all) => {
+            const span = document.createElement('span')
+            span.textContent = word + (index < all.length - 1 ? ' ' : '')
+            return span
+          })
+        p.replaceChildren(...words)
+        verses.push({ p, words })
+      }
+      update()
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) split()
+      },
+      { rootMargin: '400px 0px' },
+    )
+    observer.observe(poem)
     const clamp = (v: number) => Math.max(0, Math.min(1, v))
     let id = 0
     function paint() {
@@ -48,18 +74,24 @@ export default function Reveal() {
     function update() {
       if (!id) id = requestAnimationFrame(paint)
     }
-    paint()
-    const ro = new ResizeObserver(update)
-    ro.observe(document.body)
+    // A cold load starts at the top. Avoid measuring every chapter before scrolling.
+    if (scrollY > 0) update()
     addEventListener('scroll', update, { passive: true })
     addEventListener('resize', update)
-    mq.addEventListener('change', update)
+    function motionChanged() {
+      if (!mq.matches && !verses.length) {
+        observer.unobserve(poem)
+        observer.observe(poem)
+      }
+      update()
+    }
+    mq.addEventListener('change', motionChanged)
     return () => {
+      observer.disconnect()
       cancelAnimationFrame(id)
-      ro.disconnect()
       removeEventListener('scroll', update)
       removeEventListener('resize', update)
-      mq.removeEventListener('change', update)
+      mq.removeEventListener('change', motionChanged)
       document.documentElement.style.removeProperty('--read')
     }
   }, [])

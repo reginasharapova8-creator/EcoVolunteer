@@ -1,3 +1,4 @@
+import { preload } from 'react-dom'
 import Sections from './Sections'
 import Reveal from './Reveal'
 import { seo } from '../lib/seo'
@@ -9,6 +10,18 @@ export const metadata = seo(
 import { Join } from './ui'
 import Scene from './Scene'
 export default function Home() {
+  // Fetch the three Cyrillic faces used above the fold before CSS discovery.
+  for (const face of [
+    'cormorant-garamond-cyrillic-wght-normal',
+    'cormorant-garamond-cyrillic-wght-italic',
+    'manrope-cyrillic-wght-normal',
+  ]) {
+    preload('/' + face + '.woff2', {
+      as: 'font',
+      type: 'font/woff2',
+      crossOrigin: 'anonymous',
+    })
+  }
   return (
     <main id="main">
       <section id="top" className="hero">
@@ -29,7 +42,9 @@ export default function Home() {
             </p>
             <Join />
           </div>
-          <Scene />
+          <div className="mount" id="island-root">
+            <Scene />
+          </div>
         </div>
       </section>
       <Sections />

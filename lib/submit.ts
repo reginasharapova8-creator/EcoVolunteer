@@ -1,5 +1,6 @@
 import { samples, sampleName } from './sample'
-import { channels, schema } from './input'
+import { channels } from './channels'
+import { schema } from './input'
 export type Gate = (id: string) => Promise<'ok' | 'duplicate' | 'limit'>
 type Settings = {
   origin: string

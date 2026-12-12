@@ -92,7 +92,7 @@ export default function Flight() {
   const ref = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
   useEffect(() => {
-    const chapters = ref.current!.parentElement!
+    const chapters = ref.current!.closest('.chapters')!
     const approaching = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
@@ -181,7 +181,7 @@ export default function Flight() {
       },
       { rootMargin: '-1px 0px', threshold: [0, 0.001] },
     )
-    observer.observe(layer.parentElement!)
+    observer.observe(layer.closest('.chapters')!)
     mq.addEventListener('change', update)
     document.addEventListener('visibilitychange', update)
     window.addEventListener('resize', update)

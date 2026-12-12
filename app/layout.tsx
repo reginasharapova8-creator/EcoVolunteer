@@ -19,7 +19,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a href="#main" className="skip">
           К содержанию
         </a>
-        <Header />
+        <div className="mount" id="nav-root">
+          <Header />
+        </div>
         {children}
         <footer>
           <div className="wrap">

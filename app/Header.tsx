@@ -1,10 +1,10 @@
 'use client'
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useLayoutEffect } from 'react'
 import { Brand, nav, Icon, Join } from './ui'
 export default function Header() {
   const [open, set] = useState(false),
     button = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         set(false)

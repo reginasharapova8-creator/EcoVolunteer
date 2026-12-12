@@ -9,3 +9,5 @@ test-results/
 playwright-report/
 *.log
 *.sqlite*
+
+/public/rebirth-runtime/

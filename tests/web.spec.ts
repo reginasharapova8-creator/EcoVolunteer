@@ -3,6 +3,20 @@ test('local reveal, video, recovery, keyboard, reduced motion', async ({
   page,
 }) => {
   await page.goto('/')
+  await expect(
+    page.locator('script[src^="/rebirth-runtime/landing-client-"]'),
+  ).toHaveCount(1)
+  expect(
+    await page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .some((entry) =>
+          /life\.mp4|green\d+\.webp|shape\.png|\/input-[^/]+\.js/.test(
+            entry.name,
+          ),
+        ),
+    ),
+  ).toBe(false)
   const scene = page.locator('.scene'),
     green = scene.locator('.living')
   await expect(green).toHaveCSS('opacity', '0')
@@ -59,7 +73,9 @@ test('layout, anchors, zoom, menu, policy and 404', async ({ page }, info) => {
   }
   await page.setViewportSize({ width: 360, height: 800 })
   await page.locator('.menu').click()
+  await expect(page.locator('.menu')).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('Escape')
+  await expect(page.locator('.menu')).toHaveAttribute('aria-expanded', 'false')
   await expect(page.locator('.menu')).toBeFocused()
   await page.locator('.menu').click()
   await page.locator('nav a[href="/#help"]').click()
@@ -141,6 +157,7 @@ test('form errors, clearing, double submit, failure, confirmed success', async (
   await btn.click()
   await expect(page.getByRole('status')).toContainText('Заявка отправлена')
   await expect(page.locator('.receipt')).toBeVisible()
+  await expect(page.locator('.receipt > div')).toHaveCSS('position', 'relative')
   expect(
     await page
       .locator('.receipt')

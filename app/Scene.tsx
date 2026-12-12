@@ -1,10 +1,9 @@
 'use client'
-import { useRef, useState, useEffect } from 'react'
-import { preload } from 'react-dom'
+import { useRef, useState, useLayoutEffect } from 'react'
 import { Icon } from './ui'
 function Clip() {
   const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const v = ref.current!,
       mq = matchMedia('(prefers-reduced-motion: reduce)')
     const scene = v.closest('.scene')!
@@ -17,6 +16,7 @@ function Clip() {
       if (!v.src) {
         if (!scene.matches('.revealing, .full')) return
         activation.disconnect()
+        v.poster = '/green780.webp'
         v.src = '/life.mp4'
       }
       v.play().catch(() => {})
@@ -46,27 +46,14 @@ function Clip() {
       playsInline
       loop
       preload="none"
-      poster="/green780.webp"
       onPlaying={(e) => e.currentTarget.classList.add('ready')}
     />
   )
 }
 export default function Scene() {
-  // Fetch the three Cyrillic faces used above the fold before CSS discovery.
-  for (const face of [
-    'cormorant-garamond-cyrillic-wght-normal',
-    'cormorant-garamond-cyrillic-wght-italic',
-    'manrope-cyrillic-wght-normal',
-  ]) {
-    preload('/' + face + '.woff2', {
-      as: 'font',
-      type: 'font/woff2',
-      crossOrigin: 'anonymous',
-    })
-  }
   const ref = useRef<HTMLDivElement>(null),
     [full, set] = useState(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current!,
       mq = matchMedia('(prefers-reduced-motion: reduce)')
     const base = el.querySelector('img')!
@@ -81,8 +68,6 @@ export default function Scene() {
         pixels = ctx.getImageData(0, 0, 500, 323).data
       }
     }
-    if (base.complete && base.naturalWidth) map()
-    base.addEventListener('load', map)
     let x = 0,
       y = 0,
       tx = 0,
@@ -107,6 +92,7 @@ export default function Scene() {
     }
     function point(e: PointerEvent) {
       if (full || mq.matches) return
+      if (!pixels && base.complete && base.naturalWidth) map()
       const r = el.getBoundingClientRect()
       tx = e.clientX - r.x
       ty = e.clientY - r.y
@@ -127,7 +113,7 @@ export default function Scene() {
         x = tx
         y = ty
         active = true
-        el.classList.add('revealing')
+        el.classList.add('revealing', 'prepared')
       }
       if (!frame) {
         last = performance.now() - 16
@@ -145,7 +131,6 @@ export default function Scene() {
     mq.addEventListener('change', leave)
     window.addEventListener('blur', leave)
     return () => {
-      base.removeEventListener('load', map)
       leave()
       el.removeEventListener('pointermove', point)
       el.removeEventListener('pointerdown', point)
@@ -179,6 +164,7 @@ export default function Scene() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            decoding="async"
             fetchPriority="high"
             draggable="false"
             src="/dry1561.webp"

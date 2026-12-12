@@ -1,10 +1,9 @@
 'use client'
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useState, useLayoutEffect } from 'react'
 import { channels, type Method } from '../lib/channels'
 import { sampleName, samples } from '../lib/sample'
 import { Icon } from './ui'
 import Celebration from './Celebration'
-const subscribe = () => () => {}
 const hints = {
   telegram: 'Имя пользователя из 5–32 символов, с @ или без него.',
   phone: 'Начни с + и кода страны. Можно добавить пробелы и скобки.',
@@ -23,11 +22,12 @@ export default function Volunteer({
   demo: boolean
 }) {
   // Prevent a native form post before React has attached its JSON handler.
-  const ready = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  )
+  const [ready, enable] = useState(false)
+  useLayoutEffect(() => {
+    // The initial HTML keeps this fieldset disabled until submit is handled.
+    const tick = requestAnimationFrame(() => enable(true))
+    return () => cancelAnimationFrame(tick)
+  }, [])
   const [mode, change] = useState<Method>('telegram'),
     [errors, setErrors] = useState<Record<string, string>>({}),
     [busy, setBusy] = useState(false),

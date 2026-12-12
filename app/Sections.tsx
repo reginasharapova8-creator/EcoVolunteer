@@ -28,7 +28,9 @@ export default function Sections() {
   return (
     <>
       <div className="chapters">
-        <Flight />
+        <div className="mount" id="flight-root">
+          <Flight />
+        </div>
         <section id="about" className="block">
           <div className="wrap statement">
             <div>
@@ -57,11 +59,7 @@ export default function Sections() {
                 'Корни удерживают почву. Она впитывает дождевую воду и понемногу отдаёт её растениям.',
                 'Когда луг исчезает, опылителям сложнее найти пищу. Загрязнение ручья лишает его обитателей чистой воды. Сохраняя разные места обитания, мы даём многим видам возможность жить рядом.',
               ].map((line) => (
-                <p key={line}>
-                  {line.split(' ').map((word, i) => (
-                    <span key={i}>{word} </span>
-                  ))}
-                </p>
+                <p key={line}>{line}</p>
               ))}
             </div>
           </div>
@@ -146,7 +144,14 @@ export default function Sections() {
               </>
             )}
           </div>
-          <Volunteer demo={demo} live={live} />
+          <div
+            className="mount"
+            id="form-root"
+            data-demo={demo}
+            data-live={live}
+          >
+            <Volunteer demo={demo} live={live} />
+          </div>
         </div>
       </section>
     </>
