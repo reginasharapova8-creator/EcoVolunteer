@@ -18,7 +18,7 @@ export function seo(path: string, title: string, description: string) {
       description,
       url,
       siteName: 'REBIRTH',
-      locale: 'ru_RU',
+      locale: 'ru_TJ',
       images: [image],
     },
     twitter: {

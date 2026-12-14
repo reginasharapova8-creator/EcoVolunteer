@@ -1275,6 +1275,19 @@ header:after {
   background: var(--accent);
   box-shadow: 0 0 16px #86c7a788;
 }
+.tajik {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--edge);
+}
+.tajik summary {
+  padding: 0.9rem 0;
+  cursor: pointer;
+  color: var(--accent);
+}
+.tajik a {
+  color: var(--accent);
+  margin-top: 0.75rem;
+}
 #help li span {
   font:
     500 0.8rem manrope,
